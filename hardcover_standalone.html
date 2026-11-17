@@ -450,6 +450,20 @@ body {
   margin-top: 6px;
 }
 
+.offset-group-card {
+  transition: all 0.2s ease;
+  border-radius: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.offset-group-card.active-offset-group {
+  border: 2px solid var(--primary-gold-light, #fbbf24) !important;
+  background: rgba(251, 191, 36, 0.12) !important;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+}
+
 /* Slider Toggle Switch */
 .switch {
   position: relative;

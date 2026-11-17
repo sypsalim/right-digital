@@ -1304,6 +1304,7 @@ function initUI() {
       if (offsetSetupRateInput) {
         offsetSetupRateInput.value = getOffsetSetupCostForSize(selectedPaperSizeId).toFixed(2);
       }
+      updateOffsetSheetPriceInputs();
       updateSection3Labels();
       renderPaperSizeButtons();
       calculateAndUpdate();
@@ -1328,6 +1329,7 @@ function initUI() {
 
   // 3. Setup GSM List
   renderGsmButtons();
+  updateOffsetSheetPriceInputs();
 
   // 4. Orientation Switch
   const orientationToggle = document.getElementById('orientationToggle');
@@ -1946,6 +1948,7 @@ function initUI() {
     drawerAutoSaveTimer = setTimeout(() => {
       saveSettingsFromDrawer();
       renderGsmButtons();
+      updateOffsetSheetPriceInputs();
       syncMainScreenRateInputs();
       calculateAndUpdate();
       if (autoSaveBadgeEl) {
@@ -1976,6 +1979,7 @@ function initUI() {
     if (saveSettingsFromDrawer() !== false) {
       settingsDrawer.classList.remove('open');
       renderGsmButtons();
+      updateOffsetSheetPriceInputs();
       syncMainScreenRateInputs();
       calculateAndUpdate();
     }
@@ -1988,6 +1992,7 @@ function initUI() {
       savePricingToStorage();
       populateSettingsDrawer();
       renderGsmButtons();
+      updateOffsetSheetPriceInputs();
       const polarCutRateInput = document.getElementById('polarCuttingRateInput');
       if (polarCutRateInput) {
         polarCutRateInput.value = (currentPricing.fixedRates.businessCardPolarCutPrice !== undefined ? currentPricing.fixedRates.businessCardPolarCutPrice : 0.50).toFixed(2);
@@ -2090,6 +2095,7 @@ function renderPaperSizeButtons() {
   if (offsetWrapper) {
     if (currentJobType === 'paper' && currentPaperMode === 'offset') {
       offsetWrapper.classList.remove('hidden');
+      highlightActiveOffsetSizeGroup();
     } else {
       offsetWrapper.classList.add('hidden');
     }
@@ -2134,6 +2140,7 @@ function renderPaperSizeButtons() {
         if (offsetSetupRateInput) {
           offsetSetupRateInput.value = getOffsetSetupCostForSize(size.id).toFixed(2);
         }
+        highlightActiveOffsetSizeGroup();
       }
 
       calculateAndUpdate();
@@ -2141,6 +2148,57 @@ function renderPaperSizeButtons() {
 
     container.appendChild(btn);
   });
+}
+
+// Update Offset Live Sheet Price Inputs according to selected GSM
+function updateOffsetSheetPriceInputs() {
+  const gsm = selectedGsm || '350';
+  const gsmRates = (typeof currentPricing !== 'undefined' && currentPricing && currentPricing.paperGsmRates && currentPricing.paperGsmRates[gsm])
+    ? currentPricing.paperGsmRates[gsm]
+    : ((typeof DEFAULT_PRICING !== 'undefined' && DEFAULT_PRICING.paperGsmRates && DEFAULT_PRICING.paperGsmRates[gsm]) || {});
+
+  const titleEl = document.getElementById('offsetSheetPriceTitle');
+  if (titleEl) {
+    titleEl.innerHTML = `Offset Paper Sheet Cost (${gsm} GSM) / تكلفة ورق الأوفست (${gsm} جرام - قابل للتعديل)`;
+  }
+
+  const in100 = document.getElementById('offsetCost100_70');
+  const in90 = document.getElementById('offsetCost90_64');
+  const in50 = document.getElementById('offsetCost50_70');
+
+  if (in100 && gsmRates['100x70'] !== undefined) {
+    in100.value = parseFloat(gsmRates['100x70']).toFixed(2);
+  }
+  if (in90 && gsmRates['90x64'] !== undefined) {
+    in90.value = parseFloat(gsmRates['90x64']).toFixed(2);
+  }
+  if (in50 && gsmRates['50x70'] !== undefined) {
+    in50.value = parseFloat(gsmRates['50x70']).toFixed(2);
+  }
+
+  highlightActiveOffsetSizeGroup();
+}
+
+// Highlight the Offset sheet price group corresponding to the active paper size
+function highlightActiveOffsetSizeGroup() {
+  const g100 = document.getElementById('offsetCost100_70Group');
+  const g90 = document.getElementById('offsetCost90_64Group');
+  const g50 = document.getElementById('offsetCost50_70Group');
+
+  [g100, g90, g50].forEach(g => {
+    if (g) {
+      g.classList.remove('active-offset-group');
+    }
+  });
+
+  let activeGroup = null;
+  if (selectedPaperSizeId === 'size_100_70') activeGroup = g100;
+  else if (selectedPaperSizeId === 'size_90_64') activeGroup = g90;
+  else if (selectedPaperSizeId === 'size_50_70' || selectedPaperSizeId === 'size_50_35') activeGroup = g50;
+
+  if (activeGroup) {
+    activeGroup.classList.add('active-offset-group');
+  }
 }
 
 // Render GSM Buttons
@@ -2163,6 +2221,9 @@ function renderGsmButtons() {
       selectedGsm = gsm;
       document.querySelectorAll('.gsm-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      if (currentPaperMode === 'offset') {
+        updateOffsetSheetPriceInputs();
+      }
       calculateAndUpdate();
     });
 
@@ -2806,6 +2867,7 @@ function syncMainScreenRateInputs() {
     const uvHInput = document.getElementById('uvHeight');
     if (uvHInput && !uvHInput.value) uvHInput.value = uvCfg.defaultH || 25;
   }
+  updateOffsetSheetPriceInputs();
 }
 
 // Set quick dimensions
@@ -3262,20 +3324,25 @@ function calculateAndUpdate() {
       jobName = `Business Card (${selectedGsm} GSM)`;
       specName = `BC ${selectedGsm} GSM`;
     } else if (currentPaperMode === 'offset') {
+      const gsmRates = (typeof currentPricing !== 'undefined' && currentPricing && currentPricing.paperGsmRates && currentPricing.paperGsmRates[selectedGsm])
+        ? currentPricing.paperGsmRates[selectedGsm]
+        : ((typeof DEFAULT_PRICING !== 'undefined' && DEFAULT_PRICING.paperGsmRates && DEFAULT_PRICING.paperGsmRates[selectedGsm]) || {});
+
       if (selectedPaperSizeId === 'size_100_70') {
         const val = document.getElementById('offsetCost100_70')?.value;
-        baseSheetPrice = val !== undefined && val !== '' ? parseFloat(val) : 1.81;
+        baseSheetPrice = (val !== undefined && val !== '') ? parseFloat(val) : (gsmRates['100x70'] || 1.81);
       } else if (selectedPaperSizeId === 'size_90_64') {
         const val = document.getElementById('offsetCost90_64')?.value;
-        baseSheetPrice = val !== undefined && val !== '' ? parseFloat(val) : 1.65;
+        baseSheetPrice = (val !== undefined && val !== '') ? parseFloat(val) : (gsmRates['90x64'] || 1.65);
       } else if (selectedPaperSizeId === 'size_50_70') {
         const val = document.getElementById('offsetCost50_70')?.value;
-        baseSheetPrice = val !== undefined && val !== '' ? parseFloat(val) : 0.95;
+        baseSheetPrice = (val !== undefined && val !== '') ? parseFloat(val) : (gsmRates['50x70'] || 0.95);
       } else if (selectedPaperSizeId === 'size_50_35') {
         const val = document.getElementById('offsetCost50_70')?.value;
-        baseSheetPrice = (val !== undefined && val !== '' ? parseFloat(val) : 0.95) / 2;
+        const fullVal = (val !== undefined && val !== '') ? parseFloat(val) : (gsmRates['50x70'] || 0.95);
+        baseSheetPrice = fullVal / 2;
       } else {
-        baseSheetPrice = 1.00;
+        baseSheetPrice = gsmRates[sizeLabel] || 1.00;
       }
       jobName = `Offset Paper (${selectedGsm} GSM)`;
       specName = `Offset ${selectedGsm} GSM`;
