@@ -36,10 +36,10 @@ try {
 const DEFAULT_PRICING = {
   // Section 5: Standard Paper GSM rates (per sheet size in SR)
   paperGsmRates: {
-    '350': { '100x70': 1.44, '90x64': 1.40, '50x70': 1.00, '70x33': 1.50, '50x33': 1.40, 'A3': 4.50, 'A4': 2.50, 'backSide': 2.50 },
-    '300': { '100x70': 1.25, '90x64': 1.35, '50x70': 0.90, '70x33': 1.40, '50x33': 1.30, 'A3': 4.00, 'A4': 2.00, 'backSide': 2.00 },
-    '250': { '100x70': 1.00, '90x64': 0.94, '50x70': 0.55, '70x33': 1.20, '50x33': 1.00, 'A3': 3.50, 'A4': 2.50, 'backSide': 2.00 },
-    '150': { '100x70': 0.80, '90x64': 0.75, '50x70': 0.55, '70x33': 1.00, '50x33': 0.90, 'A3': 3.00, 'A4': 2.00, 'backSide': 1.50 },
+    '350': { '100x70': 1.81, '90x64': 1.65, '50x70': 0.95, '70x33': 4.00, '50x33': 3.50, 'A3': 4.50, 'A4': 2.50, 'backSide': 2.50 },
+    '300': { '100x70': 1.66, '90x64': 1.66, '50x70': 0.90, '70x33': 3.50, '50x33': 3.00, 'A3': 4.00, 'A4': 2.00, 'backSide': 2.00 },
+    '250': { '100x70': 1.38, '90x64': 0.94, '50x70': 0.75, '70x33': 3.00, '50x33': 2.50, 'A3': 3.50, 'A4': 2.50, 'backSide': 2.00 },
+    '150': { '100x70': 0.56, '90x64': 0.49, '50x70': 0.35, '70x33': 1.75, '50x33': 1.50, 'A3': 3.00, 'A4': 2.00, 'backSide': 1.50 },
     '100': { '100x70': 0.70, '90x64': 0.65, '50x70': 0.45, '70x33': 0.95, '50x33': 0.80, 'A3': 2.50, 'A4': 2.00, 'backSide': 1.50 }
   },
 
@@ -3264,16 +3264,16 @@ function calculateAndUpdate() {
     } else if (currentPaperMode === 'offset') {
       if (selectedPaperSizeId === 'size_100_70') {
         const val = document.getElementById('offsetCost100_70')?.value;
-        baseSheetPrice = val !== undefined && val !== '' ? parseFloat(val) : 1.44;
+        baseSheetPrice = val !== undefined && val !== '' ? parseFloat(val) : 1.81;
       } else if (selectedPaperSizeId === 'size_90_64') {
         const val = document.getElementById('offsetCost90_64')?.value;
-        baseSheetPrice = val !== undefined && val !== '' ? parseFloat(val) : 1.40;
+        baseSheetPrice = val !== undefined && val !== '' ? parseFloat(val) : 1.65;
       } else if (selectedPaperSizeId === 'size_50_70') {
         const val = document.getElementById('offsetCost50_70')?.value;
-        baseSheetPrice = val !== undefined && val !== '' ? parseFloat(val) : 1.00;
+        baseSheetPrice = val !== undefined && val !== '' ? parseFloat(val) : 0.95;
       } else if (selectedPaperSizeId === 'size_50_35') {
         const val = document.getElementById('offsetCost50_70')?.value;
-        baseSheetPrice = (val !== undefined && val !== '' ? parseFloat(val) : 1.00) / 2;
+        baseSheetPrice = (val !== undefined && val !== '' ? parseFloat(val) : 0.95) / 2;
       } else {
         baseSheetPrice = 1.00;
       }
